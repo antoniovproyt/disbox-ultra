@@ -1,0 +1,424 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Custom scrollbars for clean Discord/IDE styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.35);
+}
+
+/* Theme Presets */
+html[data-theme='nanobanana'] {
+  --theme-accent: #f59e0b;
+  --theme-accent-hover: #d97706;
+}
+html[data-theme='nanobanana'] .bg-indigo-600 {
+  background-color: #d97706 !important;
+}
+html[data-theme='nanobanana'] .hover\:bg-indigo-500:hover {
+  background-color: #f59e0b !important;
+}
+html[data-theme='nanobanana'] .text-indigo-400 {
+  color: #fbbf24 !important;
+}
+html[data-theme='nanobanana'] .border-indigo-500 {
+  border-color: #f59e0b !important;
+}
+
+html[data-theme='emerald'] .bg-indigo-600 {
+  background-color: #059669 !important;
+}
+html[data-theme='emerald'] .hover\:bg-indigo-500:hover {
+  background-color: #10b981 !important;
+}
+html[data-theme='emerald'] .text-indigo-400 {
+  color: #34d399 !important;
+}
+html[data-theme='emerald'] .border-indigo-500 {
+  border-color: #10b981 !important;
+}
+
+/* Midnight OLED: mismos acentos que Discord Classic, pero índigo más frío */
+html[data-theme='midnight'] {
+  --theme-accent: #6366f1;
+  --theme-accent-hover: #818cf8;
+}
+html[data-theme='midnight'] .bg-indigo-600 {
+  background-color: #4f46e5 !important;
+}
+html[data-theme='midnight'] .hover\:bg-indigo-500:hover {
+  background-color: #6366f1 !important;
+}
+html[data-theme='midnight'] .text-indigo-400 {
+  color: #818cf8 !important;
+}
+html[data-theme='midnight'] .border-indigo-500 {
+  border-color: #6366f1 !important;
+}
+html[data-theme='midnight'] .astra-app {
+  background-image:
+    radial-gradient(1100px 520px at 12% -10%, rgb(67 56 202 / 0.20), transparent 60%),
+    radial-gradient(900px 480px at 92% 0%, rgb(30 58 138 / 0.16), transparent 60%),
+    radial-gradient(700px 400px at 50% 110%, rgb(49 46 129 / 0.12), transparent 60%);
+}
+html[data-color-mode='light'][data-theme='midnight'] .text-indigo-400 {
+  color: #4338ca !important;
+}
+
+/* Neutral shades used in the UI that Tailwind does not generate by default */
+.bg-neutral-850 {
+  background-color: #171717;
+}
+.hover\:bg-neutral-750:hover {
+  background-color: #262626;
+}
+
+/*
+ * Light mode: remap the neutral palette instead of rewriting every component.
+ * All existing bg-neutral, text-neutral and border-neutral utilities follow
+ * these variables, including their opacity variants.
+ */
+html[data-color-mode='light'] {
+  color-scheme: light;
+  --color-white: #0f172a;
+  --color-neutral-50: #334155;
+  --color-neutral-100: #0f172a;
+  --color-neutral-200: #1e293b;
+  --color-neutral-300: #334155;
+  --color-neutral-400: #475569;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #94a3b8;
+  --color-neutral-700: #cbd5e1;
+  --color-neutral-800: #e2e8f0;
+  --color-neutral-900: #ffffff;
+  --color-neutral-950: #f5f7fb;
+
+  --color-indigo-200: #312e81;
+  --color-indigo-300: #4338ca;
+  --color-indigo-400: #4f46e5;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
+  --color-amber-300: #b45309;
+  --color-amber-400: #d97706;
+  --color-red-300: #b91c1c;
+  --color-red-400: #dc2626;
+  --color-cyan-200: #0e7490;
+  --color-cyan-300: #0e7490;
+  --color-cyan-400: #0891b2;
+  --color-sky-200: #0369a1;
+  --color-sky-300: #0284c7;
+  --color-purple-300: #6d28d9;
+  --color-purple-400: #7c3aed;
+  --color-emerald-200: #047857;
+  --color-amber-200: #b45309;
+  --color-red-200: #b91c1c;
+
+  /* Superficies teñidas oscuras pasan a ser claras en modo claro */
+  --color-indigo-800: #c7d2fe;
+  --color-indigo-900: #e0e7ff;
+  --color-indigo-950: #eef2ff;
+  --color-cyan-800: #a5f3fc;
+  --color-cyan-900: #cffafe;
+  --color-cyan-950: #ecfeff;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #d1fae5;
+  --color-emerald-950: #ecfdf5;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+  --color-amber-950: #fffbeb;
+  --color-red-800: #fecaca;
+  --color-red-900: #fee2e2;
+  --color-red-950: #fef2f2;
+  --color-purple-800: #e9d5ff;
+  --color-purple-900: #f3e8ff;
+  --color-purple-950: #faf5ff;
+  --color-sky-800: #bae6fd;
+  --color-sky-900: #e0f2fe;
+  --color-sky-950: #f0f9ff;
+}
+
+/* Keep white text on solid accent buttons while text-white becomes dark elsewhere */
+html[data-color-mode='light'] :is(
+  .bg-indigo-500,
+  .bg-indigo-600,
+  .bg-indigo-700,
+  .bg-red-500,
+  .bg-red-600,
+  .bg-emerald-500,
+  .bg-emerald-600,
+  .bg-green-600,
+  .bg-blue-600,
+  .bg-cyan-600,
+  .bg-purple-600,
+  .bg-amber-600,
+  .bg-orange-600,
+  .bg-gradient-to-r,
+  .bg-gradient-to-br
+) {
+  --color-white: #ffffff;
+}
+
+html[data-color-mode='light'] .bg-neutral-850 {
+  background-color: #f1f5f9;
+}
+html[data-color-mode='light'] .hover\:bg-neutral-750:hover {
+  background-color: #e2e8f0;
+}
+
+/* Accent themes keep enough contrast on a light background */
+html[data-color-mode='light'][data-theme='nanobanana'] .text-indigo-400 {
+  color: #b45309 !important;
+}
+html[data-color-mode='light'][data-theme='emerald'] .text-indigo-400 {
+  color: #047857 !important;
+}
+
+/* Extra visual polish */
+.astra-app {
+  background-image:
+    radial-gradient(1100px 520px at 12% -10%, rgb(99 102 241 / 0.16), transparent 60%),
+    radial-gradient(900px 480px at 92% 0%, rgb(168 85 247 / 0.12), transparent 60%),
+    radial-gradient(700px 400px at 50% 110%, rgb(16 185 129 / 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+html[data-color-mode='light'] .astra-app {
+  background-image:
+    radial-gradient(900px 460px at 8% -8%, rgb(99 102 241 / 0.10), transparent 60%),
+    radial-gradient(760px 420px at 96% 0%, rgb(14 165 233 / 0.08), transparent 60%),
+    radial-gradient(620px 360px at 50% 110%, rgb(16 185 129 / 0.06), transparent 60%);
+}
+
+.astra-header {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04), 0 14px 36px -28px rgb(0 0 0 / 0.9);
+}
+html[data-color-mode='light'] .astra-header {
+  box-shadow: 0 1px 0 rgb(15 23 42 / 0.06), 0 14px 32px -28px rgb(15 23 42 / 0.45);
+}
+
+.astra-brand {
+  background: linear-gradient(120deg, #ffffff 10%, #c7d2fe 55%, #a5b4fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-color-mode='light'] .astra-brand {
+  background: linear-gradient(120deg, #312e81 0%, #4f46e5 58%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* El JPG de marca es oscuro; en modo claro se invierte para mantener el contraste */
+html[data-color-mode='light'] img[alt='Astra Drive Logo'] {
+  filter: invert(1) hue-rotate(180deg) saturate(1.15);
+}
+
+.astra-nav button {
+  border-radius: 9px;
+  padding-inline: 9px;
+}
+.astra-nav button:hover {
+  background-color: rgb(148 163 184 / 0.12);
+}
+
+.astra-view-switch .astra-view-button {
+  white-space: nowrap;
+}
+.astra-view-switch .astra-view-button.bg-neutral-800 {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.10), transparent 60%);
+}
+html[data-color-mode='light'] .astra-view-switch .astra-view-button.bg-neutral-800 {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.65), transparent 60%);
+}
+
+.astra-sidebar {
+  background-image: linear-gradient(180deg, rgb(99 102 241 / 0.06), transparent 38%);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.03);
+}
+html[data-color-mode='light'] .astra-sidebar {
+  background-image: linear-gradient(180deg, rgb(99 102 241 / 0.05), transparent 40%);
+}
+
+.bg-indigo-600 {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 24px -12px rgb(79 70 229 / 0.85);
+}
+.bg-indigo-500 {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.10), transparent 55%);
+}
+
+.astra-file-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-indigo-500);
+  box-shadow: 0 16px 32px -22px rgb(0 0 0 / 0.9);
+}
+html[data-color-mode='light'] .astra-file-card:hover {
+  box-shadow: 0 16px 32px -22px rgb(15 23 42 / 0.45);
+}
+
+.rounded-xl,
+.rounded-2xl {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-indigo-400);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: rgb(99 102 241 / 0.28);
+  color: var(--color-neutral-100);
+}
+
+/* ---------------------------------------------------------------------------
+ * Astra UI: movimiento con intención
+ * Animaciones cortas (150–280 ms) que explican un cambio de estado, sin decoración
+ * permanente. Todo se desactiva con prefers-reduced-motion al final del archivo.
+ * ------------------------------------------------------------------------- */
+@keyframes astra-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes astra-rise-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes astra-pop-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.96); }
+  65% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.01); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes astra-zoom-95 {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes astra-zoom-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.92); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes astra-slide-left {
+  from { opacity: 0; transform: translate3d(-16px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes astra-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes astra-soft-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.85); }
+}
+
+.astra-view-enter {
+  animation: astra-rise-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.astra-stagger > * {
+  animation: astra-rise-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.astra-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.astra-stagger > *:nth-child(2) { animation-delay: 25ms; }
+.astra-stagger > *:nth-child(3) { animation-delay: 50ms; }
+.astra-stagger > *:nth-child(4) { animation-delay: 75ms; }
+.astra-stagger > *:nth-child(5) { animation-delay: 100ms; }
+.astra-stagger > *:nth-child(6) { animation-delay: 125ms; }
+.astra-stagger > *:nth-child(7) { animation-delay: 150ms; }
+.astra-stagger > *:nth-child(8) { animation-delay: 175ms; }
+.astra-stagger > *:nth-child(9) { animation-delay: 200ms; }
+.astra-stagger > *:nth-child(n + 10) { animation-delay: 220ms; }
+
+.astra-overlay { animation: astra-fade-in 0.16s ease-out both; }
+.astra-modal { animation: astra-pop-in 0.22s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.astra-drawer-enter { animation: astra-slide-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.astra-dock-enter { animation: astra-rise-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.astra-icon-float { animation: astra-float 3.2s ease-in-out infinite; }
+.astra-live-dot { animation: astra-soft-pulse 1.8s ease-in-out infinite; }
+
+/* Compatibilidad con las clases animate-in ya usadas en los diálogos. */
+.animate-in { animation: astra-fade-in 0.18s ease-out both; }
+.animate-in.fade-in { animation-name: astra-fade-in; }
+.animate-in.zoom-in-95 { animation-name: astra-zoom-95; }
+.animate-in.zoom-in { animation-name: astra-zoom-in; }
+.animate-in.duration-100 { animation-duration: 0.1s; }
+.animate-in.duration-150 { animation-duration: 0.15s; }
+.animate-in.duration-200 { animation-duration: 0.2s; }
+
+.astra-pressable {
+  transition: transform 0.15s ease, background-color 0.15s ease,
+    border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+.astra-pressable:active { transform: scale(0.97); }
+.astra-lift:hover { transform: translateY(-1px); }
+.astra-soft-focus:focus-within {
+  border-color: var(--color-indigo-500);
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 0.14);
+}
+
+.astra-nav-item {
+  position: relative;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+.astra-nav-item:hover { transform: translateX(2px); }
+.astra-nav-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 2px;
+  border-radius: 9999px;
+  background-color: var(--color-indigo-400);
+  animation: astra-fade-in 0.2s ease-out both;
+}
+.astra-nav-pill {
+  border-radius: 10px;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.astra-nav-pill:active { transform: scale(0.97); }
+.astra-nav-pill.is-active {
+  background-color: rgb(148 163 184 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(148 163 184 / 0.08);
+}
+.astra-segment-item {
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+.astra-segment-item.is-active { animation: astra-zoom-95 0.18s ease-out both; }
+.astra-thumb-zoom { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.astra-file-card:hover .astra-thumb-zoom { transform: scale(1.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Cubre clases tipo active:scale-[0.98] y animate-* de Tailwind. */
+  [class*='active:scale-']:active,
+  [class*='scale-']:active {
+    transform: none !important;
+  }
+}
+
