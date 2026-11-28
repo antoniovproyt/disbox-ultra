@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astra Drive · Estado</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #0d0d0f;
+      color: #e5e5e7;
+      overflow: hidden;
+      font-size: 12px;
+      border: 1px solid #303036;
+    }
+    .panel { height: 100%; padding: 14px 15px 11px; display: flex; flex-direction: column; gap: 11px; }
+    .status { display: flex; align-items: center; gap: 7px; color: #86efac; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, .13); }
+    h1 { margin: 0; font-size: 17px; line-height: 1.1; color: #fff; }
+    .sub { margin: -6px 0 0; color: #8b8b93; font-size: 10.5px; line-height: 1.45; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .stat {
+      min-width: 0;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #17171a;
+      border: 1px solid #26262b;
+    }
+    .stat span { display: block; color: #85858e; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .stat strong { display: block; margin-top: 3px; color: #f5f5f5; font-size: 16px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat small { display: block; margin-top: 2px; color: #6f6f78; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .impact { padding: 9px 10px; border-radius: 10px; background: #121216; border: 1px solid #26262b; }
+    .impact-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .impact-head span { color: #a1a1aa; font-size: 10px; font-weight: 700; }
+    .impact-head strong { color: #a7f3d0; font-size: 10px; }
+    .bar { height: 5px; margin-top: 7px; border-radius: 999px; background: #27272c; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 8%; border-radius: inherit; background: linear-gradient(90deg, #22c55e, #a3e635); transition: width .25s ease; }
+    #impactText { margin: 6px 0 0; color: #71717a; font-size: 9.5px; line-height: 1.35; }
+    .actions { display: flex; flex-direction: column; gap: 6px; }
+    button {
+      min-height: 31px;
+      border-radius: 8px;
+      border: 1px solid #34343a;
+      background: #1b1b1f;
+      color: #d4d4d8;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+    }
+    button:hover { background: #24242a; border-color: #4b4b54; color: #fff; }
+    button.primary { background: #4f46e5; border-color: #6366f1; color: #fff; }
+    button.primary:hover { background: #5b52ef; }
+    button.danger { color: #fca5a5; }
+    button.danger:hover { background: #3f1518; border-color: #7f1d1d; color: #fecaca; }
+    .footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #61616a; font-size: 9px; }
+    .footer button { min-width: 0; min-height: 22px; padding: 0 8px; border-radius: 6px; background: transparent; border-color: transparent; color: #7c7c85; font-size: 9px; }
+    .footer button:hover { background: #202026; color: #d4d4d8; }
+    .error { color: #fca5a5; font-size: 10px; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="status"><span class="dot"></span><span>En segundo plano</span></div>
+    <h1>Astra Drive</h1>
+    <p class="sub">Tu unidad sigue lista. Las copias programadas continúan aunque la ventana esté cerrada.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span>CPU de Astra</span>
+        <strong id="cpu">—</strong>
+        <small id="cpuSub">Principal + servidor</small>
+      </div>
+      <div class="stat">
+        <span>Memoria usada</span>
+        <strong id="memory">—</strong>
+        <small id="memorySub">—</small>
+      </div>
+      <div class="stat">
+        <span>Tiempo activo</span>
+        <strong id="uptime">—</strong>
+        <small>Desde que se inició</small>
+      </div>
+      <div class="stat">
+        <span>Servidor local</span>
+        <strong id="server">—</strong>
+        <small id="port">—</small>
+      </div>
+    </div>
+
+    <div class="impact">
+      <div class="impact-head">
+        <span>Impacto de mantenerlo encendido</span>
+        <strong id="level">—</strong>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+      <p id="impactText">Calculando consumo en tiempo real…</p>
+    </div>
+
+    <div class="actions">
+      <button id="openBtn" class="primary" type="button">Abrir Astra Drive</button>
+      <button id="backupsBtn" type="button">Ver copias de seguridad</button>
+      <button id="quitBtn" class="danger" type="button">Salir de Astra Drive</button>
+    </div>
+
+    <div class="footer">
+      <span id="updated">Actualizando…</span>
+      <button id="closeBtn" type="button">Cerrar panel</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var bridge = window.astraDesktop;
+      var busy = false;
+
+      var el = {
+        cpu: document.getElementById('cpu'),
+        cpuSub: document.getElementById('cpuSub'),
+        memory: document.getElementById('memory'),
+        memorySub: document.getElementById('memorySub'),
+        uptime: document.getElementById('uptime'),
+        server: document.getElementById('server'),
+        port: document.getElementById('port'),
+        level: document.getElementById('level'),
+        bar: document.getElementById('bar'),
+        impactText: document.getElementById('impactText'),
+        updated: document.getElementById('updated'),
+      };
+
+      function formatDuration(ms) {
+        var seconds = Math.max(0, Math.floor(ms / 1000));
+        var hours = Math.floor(seconds / 3600);
+        var minutes = Math.floor((seconds % 3600) / 60);
+        if (hours > 0) return hours + ' h ' + minutes + ' min';
+        if (minutes > 0) return minutes + ' min';
+        return seconds + ' s';
+      }
+
+      function formatMemory(bytes) {
+        var mb = Math.round(bytes / 1024 / 1024);
+        return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB';
+      }
+
+      function updateImpact(stats) {
+        var score = Math.min(100, stats.cpuPercent * 4 + stats.memoryPercent * 1.5);
+        var level = score < 25 ? 'Bajo' : score < 60 ? 'Medio' : 'Alto';
+        var color = level === 'Bajo' ? '#a7f3d0' : level === 'Medio' ? '#fde68a' : '#fca5a5';
+        el.level.textContent = level;
+        el.level.style.color = color;
+        el.bar.style.width = Math.max(6, score) + '%';
+        el.bar.style.background = level === 'Bajo'
+          ? 'linear-gradient(90deg, #22c55e, #a3e635)'
+          : level === 'Medio'
+            ? 'linear-gradient(90deg, #f59e0b, #fbbf24)'
+            : 'linear-gradient(90deg, #dc2626, #f87171)';
+        el.impactText.textContent = 'Equipo: CPU ' + stats.systemCpuPercent.toFixed(1) +
+          '% · memoria ' + stats.systemMemoryPercent.toFixed(0) + '%. ' +
+          (level === 'Bajo'
+            ? 'Dejarlo encendido tiene un impacto mínimo.'
+            : level === 'Medio'
+              ? 'Impacto moderado mientras se sincroniza.'
+              : 'Conviene revisar las copias activas.');
+      }
+
+      function render(stats) {
+        el.cpu.textContent = stats.cpuPercent.toFixed(1) + '%';
+        el.cpuSub.textContent = 'Equipo ' + stats.systemCpuPercent.toFixed(1) + '%';
+        el.memory.textContent = formatMemory(stats.memoryBytes);
+        el.memorySub.textContent = stats.memoryPercent.toFixed(1) + '% del equipo';
+        el.uptime.textContent = formatDuration(stats.uptimeMs);
+        el.server.textContent = stats.serverActive ? 'Activo' : 'Iniciando';
+        el.port.textContent = stats.serverPort ? 'Puerto ' + stats.serverPort : '—';
+        updateImpact(stats);
+        el.updated.textContent = 'Actualizado ' + new Date(stats.updatedAt).toLocaleTimeString();
+      }
+
+      function refresh() {
+        if (busy || !bridge || typeof bridge.getTrayStats !== 'function') {
+          if (!bridge || typeof bridge.getTrayStats !== 'function') {
+            el.impactText.textContent = 'El panel solo está disponible en la app de Electron.';
+          }
+          return;
+        }
+        busy = true;
+        bridge.getTrayStats().then(render).catch(function (error) {
+          el.impactText.textContent = 'No se pudieron leer las métricas: ' +
+            (error && error.message ? error.message : 'error desconocido');
+        }).then(function () {
+          busy = false;
+        });
+      }
+
+      function action(name) {
+        if (bridge && typeof bridge.trayAction === 'function') {
+          bridge.trayAction(name).catch(function () {});
+        }
+      }
+
+      document.getElementById('openBtn').addEventListener('click', function () { action('open'); });
+      document.getElementById('backupsBtn').addEventListener('click', function () { action('backups'); });
+      document.getElementById('quitBtn').addEventListener('click', function () { action('quit'); });
+      document.getElementById('closeBtn').addEventListener('click', function () { window.close(); });
+      window.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') window.close();
+      });
+
+      refresh();
+      window.setInterval(refresh, 2500);
+    })();
+  </script>
+</body>
+</html>
