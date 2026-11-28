@@ -1,0 +1,30 @@
+Astra Drive - versiones
+=======================
+
+La opcion 6 del lanzador (INICIAR-ASTRA-DRIVE.bat) gestiona tres versiones:
+
+ESTABLE 1.0.0
+  La compilacion portable que ya existe en:
+    release\win-unpacked\Astra Drive.exe
+  No tiene la seccion "Copias de seguridad" ni el programador en bandeja.
+  Se puede abrir en Electron o en navegador sin recompilar nada.
+
+NUEVA
+  El codigo fuente actual de esta carpeta (src, electron, server.ts).
+  Anade Copias de seguridad, frecuencias, progreso, historial y bandeja.
+  Se abre con npm run dev / npm run electron:dev.
+
+V3
+  El mismo codigo que NUEVA con la copia del dispositivo activada.
+  Copia todo lo accesible de cada unidad salvo la carpeta del sistema
+  (C:\Windows en Windows y sus equivalentes en Linux/macOS).
+  Funcion tipo iCloud para Windows: automatica, incremental, en segundo
+  plano y con conservacion de las ultimas N copias.
+  Solo se habilita al abrir la app desde este lanzador con V3 activa y la
+  opcion 2: es la unica que define VITE_ASTRA_VERSION=v3 al compilar y arrancar.
+  La opcion 1 (navegador) usa la interfaz NUEVA aunque V3 este activa, y las
+  opciones 3 y 4 siguen generando siempre la version NUEVA.
+
+El archivo version.txt guarda cual esta activa (estable, nueva o v3).
+Las opciones 1 y 2 del menu principal respetan esa eleccion, salvo que con V3 activa la opcion 1 abre la interfaz NUEVA en el navegador (la copia del dispositivo es nativa).
+Si version.txt falta o no es valido, se usa nueva.
