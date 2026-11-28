@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Solo silencia el ruido conocido del cliente HMR de Vite; nunca oculta errores reales de WebSocket.
+      function isViteHmrOnly(e) {
+        var message = (e && e.message) ? String(e.message) : '';
+        var source = (e && e.filename) ? String(e.filename) : '';
+        var reason = (e && e.reason) ? String(e.reason) : '';
+        var fromViteClient = source.indexOf('@vite/client') !== -1 || source.indexOf('/@vite/') !== -1;
+        var isHmrTransport = message.indexOf('createWebSocketModuleRunnerTransport') !== -1 ||
+          reason.indexOf('createWebSocketModuleRunnerTransport') !== -1;
+        return fromViteClient || isHmrTransport;
+      }
+      window.addEventListener('error', function(e) {
+        if (isViteHmrOnly(e)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        if (isViteHmrOnly(e)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      });
+    </script>
+    <script>
+      // Aplica el modo de color antes de que React pinte para evitar un parpadeo.
+      (function () {
+        var mode = 'dark';
+        try {
+          var raw = localStorage.getItem('disbox_settings_v2');
+          if (raw) {
+            var saved = JSON.parse(raw);
+            if (saved && (saved.colorMode === 'light' || saved.colorMode === 'dark' || saved.colorMode === 'system')) {
+              mode = saved.colorMode;
+            }
+          }
+        } catch (e) {}
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+        var root = document.documentElement;
+        root.classList.toggle('dark', isDark);
+        root.setAttribute('data-color-mode', isDark ? 'dark' : 'light');
+        root.style.colorScheme = isDark ? 'dark' : 'light';
+      })();
+    </script>
+    <title>Astra Drive - Discord Cloud Drive</title>
+    <meta name="description" content="Plataforma avanzada de almacenamiento en la nube mediante servidores de Discord con particionado de archivos (chunking), gestión de etiquetas y transferencias directas por webhooks." />
+    <meta property="og:title" content="Astra Drive - Discord Cloud Drive" />
+    <meta property="og:description" content="Plataforma avanzada de almacenamiento en la nube mediante servidores de Discord con particionado de archivos (chunking), gestión de etiquetas y transferencias directas por webhooks." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="module" crossorigin src="/assets/index-BZENFpnz.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CoOZMQvv.css">
+  </head>
+  <body class="bg-neutral-950 text-neutral-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div id="root"></div>
+  </body>
+</html>
+
