@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astra Drive · App</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #0a0a0a;
+      color: #e5e5e5;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #171717;
+      border-bottom: 1px solid #2b2b2b;
+    }
+    .icon {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #262626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      overflow: hidden;
+    }
+    .icon img { width: 100%; height: 100%; object-fit: contain; }
+    .meta { min-width: 0; flex: 1 1 auto; }
+    .title { font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .host { color: #888; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .actions { flex: 0 0 auto; display: flex; gap: 4px; }
+    button {
+      min-width: 32px;
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #202020;
+      color: #d4d4d4;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    button:hover { background: #2b2b2b; color: #fff; border-color: #555; }
+    button.danger:hover { background: #7f1d1d; border-color: #b91c1c; }
+    .wrap { position: relative; flex: 1 1 auto; min-height: 0; background: #0a0a0a; }
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+      display: block;
+    }
+    .notice {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      max-width: calc(100% - 24px);
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(23, 23, 23, 0.94);
+      border: 1px solid #3f3f46;
+      color: #a3a3a3;
+      font-size: 10px;
+      text-align: center;
+    }
+    .error {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #a3a3a3;
+      padding: 24px;
+      text-align: center;
+    }
+    .error strong { color: #fca5a5; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="icon" id="appIcon" aria-hidden="true">🌐</div>
+    <div class="meta">
+      <div class="title" id="appTitle">Aplicación</div>
+      <div class="host" id="appHost"></div>
+    </div>
+    <div class="actions">
+      <button id="reloadBtn" type="button" title="Recargar" aria-label="Recargar">↻</button>
+      <button id="externalBtn" type="button" title="Abrir en el navegador del sistema" aria-label="Abrir en el navegador">↗</button>
+      <button id="closeBtn" class="danger" type="button" title="Cerrar ventana" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <div class="wrap" id="wrap">
+    <iframe id="frame" title="Contenido de la aplicación" allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe>
+    <div class="notice" id="notice">Si el sitio no se muestra aquí, pulsa ↗ para abrirlo en tu navegador.</div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var params = new URLSearchParams(window.location.search);
+      var name = (params.get('name') || 'Aplicación').slice(0, 80);
+      var icon = (params.get('icon') || '🌐').slice(0, 200);
+      var rawUrl = params.get('url') || '';
+      var safeUrl = null;
+
+      try {
+        var parsed = new URL(rawUrl);
+        if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.hostname && !parsed.username && !parsed.password) {
+          safeUrl = parsed.toString();
+        }
+      } catch (error) {
+        safeUrl = null;
+      }
+
+      document.title = 'Astra Drive · ' + name;
+      document.getElementById('appTitle').textContent = name;
+      document.getElementById('appHost').textContent = safeUrl ? new URL(safeUrl).hostname.replace(/^www\./, '') : '';
+
+      var iconBox = document.getElementById('appIcon');
+      if (/^https?:\/\//i.test(icon)) {
+        var img = document.createElement('img');
+        img.src = icon;
+        img.alt = '';
+        img.addEventListener('error', function () {
+          iconBox.textContent = '🌐';
+        });
+        iconBox.textContent = '';
+        iconBox.appendChild(img);
+      } else {
+        iconBox.textContent = icon || '🌐';
+      }
+
+      var frame = document.getElementById('frame');
+      if (!safeUrl) {
+        document.getElementById('wrap').innerHTML = '';
+        var errorBox = document.createElement('div');
+        errorBox.className = 'error';
+        var strong = document.createElement('strong');
+        strong.textContent = 'URL no válida';
+        var text = document.createElement('span');
+        text.textContent = 'Solo se permiten enlaces http:// o https://.';
+        errorBox.appendChild(strong);
+        errorBox.appendChild(text);
+        document.getElementById('wrap').appendChild(errorBox);
+        document.getElementById('externalBtn').disabled = true;
+        document.getElementById('reloadBtn').disabled = true;
+        return;
+      }
+
+      frame.src = safeUrl;
+
+      document.getElementById('reloadBtn').addEventListener('click', function () {
+        frame.src = safeUrl;
+      });
+      document.getElementById('externalBtn').addEventListener('click', function () {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      });
+      document.getElementById('closeBtn').addEventListener('click', function () {
+        window.close();
+      });
+      window.setTimeout(function () {
+        var notice = document.getElementById('notice');
+        if (notice) notice.remove();
+      }, 6000);
+    })();
+  </script>
+</body>
+</html>
